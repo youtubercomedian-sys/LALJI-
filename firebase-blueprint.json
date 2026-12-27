@@ -1,0 +1,178 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated Magic Earn user profile without privileged role flags.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "userCode": { "type": "string", "description": "Unique display user ID (e.g. ME...)" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "email": { "type": "string", "description": "Verified account email" },
+        "referralCode": { "type": "string", "description": "Unique invite code" },
+        "language": { "type": "string", "enum": ["hi", "en"], "description": "Preferred UI language" },
+        "ageConfirmed18Plus": { "type": "boolean", "description": "18+ eligibility confirmation" },
+        "accountStatus": { "type": "string", "enum": ["active", "pending_deletion", "suspended"] },
+        "dailyStreak": { "type": "integer", "description": "Consecutive daily check-in streak" },
+        "lastDailyLoginDateKey": { "type": "string", "description": "Last UTC check-in date key (YYYY-MM-DD)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Write with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Write with FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "userCode", "displayName", "referralCode", "language", "ageConfirmed18Plus", "accountStatus", "dailyStreak", "createdAt", "updatedAt"]
+    },
+    "Wallet": {
+      "title": "Magic Coin Wallet",
+      "description": "Server-authoritative coin wallet. Client can only initialize at 0; updates restricted to Admin/backend.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "availableCoins": { "type": "integer" },
+        "pendingCoins": { "type": "integer" },
+        "lockedForWithdrawalCoins": { "type": "integer" },
+        "totalEarnedCoins": { "type": "integer" },
+        "totalRedeemedCoins": { "type": "integer" },
+        "totalWithdrawnCoins": { "type": "integer" },
+        "frozen": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "availableCoins", "pendingCoins", "lockedForWithdrawalCoins", "totalEarnedCoins", "totalRedeemedCoins", "totalWithdrawnCoins", "frozen", "createdAt", "updatedAt"]
+    },
+    "CoinTransaction": {
+      "title": "Coin Transaction",
+      "description": "Append-only coin transaction record. Client may submit pending verification entries only.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "transactionCode": { "type": "string" },
+        "type": { "type": "string", "enum": ["credit", "debit", "hold", "refund"] },
+        "category": { "type": "string", "enum": ["game_reward", "quiz_reward", "daily_login", "daily_task", "puzzle_reward", "daily_challenge", "word_challenge", "referral_bonus", "redeem_store", "withdrawal_hold"] },
+        "coins": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "titleEn": { "type": "string" },
+        "titleHi": { "type": "string" },
+        "referenceKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "transactionCode", "type", "category", "coins", "status", "titleEn", "titleHi", "referenceKey", "createdAt", "updatedAt"]
+    },
+    "TaskCompletion": {
+      "title": "Task Completion",
+      "description": "Daily task and mini-game claim pending server verification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "taskKey": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "titleHi": { "type": "string" },
+        "rewardCoins": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending_verification", "verified", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "taskKey", "dateKey", "titleEn", "titleHi", "rewardCoins", "status", "createdAt", "updatedAt"]
+    },
+    "ReferralRecord": {
+      "title": "Referral Record",
+      "description": "Referral invite tracking awaiting eligibility verification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "referredCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending_eligibility", "qualified", "rejected"] },
+        "bonusCoins": { "type": "integer" },
+        "qualifyingTasksCompleted": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "referredCode", "status", "bonusCoins", "qualifyingTasksCompleted", "createdAt", "updatedAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "Withdrawal Request",
+      "description": "Compliant INR payout request without PIN, OTP, or password storage.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "withdrawalCode": { "type": "string" },
+        "coinsRequested": { "type": "integer" },
+        "inrAmount": { "type": "integer" },
+        "method": { "type": "string", "enum": ["upi", "bank_transfer"] },
+        "accountLabel": { "type": "string" },
+        "ifscCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending_review", "approved", "rejected", "paid", "cancelled"] },
+        "utrReference": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "withdrawalCode", "coinsRequested", "inrAmount", "method", "accountLabel", "status", "createdAt", "updatedAt"]
+    },
+    "RedeemRequest": {
+      "title": "Redeem Request",
+      "description": "Gift card/reward redemption request pending authorized provider fulfillment.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "redeemCode": { "type": "string" },
+        "rewardSku": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "titleHi": { "type": "string" },
+        "coinCost": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending_provider", "fulfilled", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "redeemCode", "rewardSku", "titleEn", "titleHi", "coinCost", "status", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "Support Ticket",
+      "description": "User help and support ticket.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string", "enum": ["wallet", "withdrawal", "game", "referral", "account", "other"] },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "message", "category", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile isolated by UID."
+    },
+    "/users/{userId}/wallets/{walletId}": {
+      "schema": { "$ref": "#/entities/Wallet" },
+      "description": "Read-only user wallet doc (primary)."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/CoinTransaction" },
+      "description": "Immutable coin transaction history."
+    },
+    "/users/{userId}/taskCompletions/{completionId}": {
+      "schema": { "$ref": "#/entities/TaskCompletion" },
+      "description": "Daily task and mini-game verification records."
+    },
+    "/users/{userId}/referrals/{referralId}": {
+      "schema": { "$ref": "#/entities/ReferralRecord" },
+      "description": "User referral history and eligibility status."
+    },
+    "/users/{userId}/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "User withdrawal requests and provider statuses."
+    },
+    "/users/{userId}/redemptions/{redeemId}": {
+      "schema": { "$ref": "#/entities/RedeemRequest" },
+      "description": "User redeem store history."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Help and support tickets scoped by userId."
+    }
+  }
+}

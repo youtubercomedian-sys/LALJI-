@@ -1,0 +1,6 @@
+{
+  "name": "Magic Earn",
+  "description": "Skill-based rewards app with mini-games, GK quizzes, daily tasks, referral tracking, Magic Coin wallet, redeem store, compliant INR withdrawals, and Node.js + MongoDB backend architecture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
